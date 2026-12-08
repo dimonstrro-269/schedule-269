@@ -42,3 +42,6 @@ button{font:inherit}
 .error-state{color:#ff9e9e}.error-state svg{color:#ff9e9e}
 .footer{display:flex;justify-content:space-between;padding:22px 4px;color:#69748e;font-size:11px}
 @media(max-width:560px){.app-shell{width:min(100% - 24px,860px);padding-top:16px}.welcome{padding:39px 0 25px}.welcome h1{letter-spacing:-1.7px}.schedule-panel{padding:17px 13px;border-radius:17px}.date-strip{gap:5px;margin:20px 0 24px}.date-button{padding:11px 2px;border-radius:10px}.date-number{font-size:17px}.lesson-card{gap:10px;padding:12px 10px}.lesson-time{font-size:10px;gap:4px}.lesson-meta{gap:7px}.lesson-meta span{font-size:10px}.lesson-main h4{font-size:13px}.footer{padding:18px 3px}}
+
+.day-actions{display:flex;align-items:center;gap:9px}.source-link{font-size:11px;font-weight:700;color:#aebcff;text-decoration:none}.source-link:hover{text-decoration:underline}
+@media(max-width:560px){.day-actions{gap:6px}.source-link{font-size:10px}}
