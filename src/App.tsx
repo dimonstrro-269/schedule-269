@@ -1,0 +1,169 @@
+import { useEffect, useMemo, useState } from 'react'
+import { CalendarDays, ChevronLeft, ChevronRight, Clock3, MapPin, RefreshCw, GraduationCap, BookOpen, AlertCircle } from 'lucide-react'
+import { isSupabaseConfigured, supabase } from './lib/supabase'
+
+type Group = { id: number; name: string }
+type Lesson = {
+  id: number
+  lesson_date: string
+  lesson_number: number
+  start_time: string | null
+  end_time: string | null
+  subject: string
+  teacher: string | null
+  room: string | null
+}
+
+const weekdayNames = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота']
+const shortDays = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб']
+const monthNames = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря']
+
+function dateKey(date: Date) {
+  const y = date.getFullYear()
+  const m = String(date.getMonth() + 1).padStart(2, '0')
+  const d = String(date.getDate()).padStart(2, '0')
+  return `${y}-${m}-${d}`
+}
+
+function mondayOf(date: Date) {
+  const result = new Date(date)
+  const day = (result.getDay() + 6) % 7
+  result.setDate(result.getDate() - day)
+  result.setHours(0, 0, 0, 0)
+  return result
+}
+
+function formatTime(value: string | null) {
+  return value ? value.slice(0, 5) : '—'
+}
+
+export default function App() {
+  const today = useMemo(() => new Date(), [])
+  const [selectedDate, setSelectedDate] = useState(dateKey(today))
+  const [weekStart, setWeekStart] = useState(mondayOf(today))
+  const [group, setGroup] = useState<Group | null>(null)
+  const [lessons, setLessons] = useState<Lesson[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  const weekDays = useMemo(() => Array.from({ length: 6 }, (_, index) => {
+    const date = new Date(weekStart)
+    date.setDate(date.getDate() + index)
+    return date
+  }), [weekStart])
+
+  async function loadSchedule() {
+    if (!supabase) {
+      setLoading(false)
+      return
+    }
+    setLoading(true)
+    setError('')
+    try {
+      const { data: groups, error: groupError } = await supabase
+        .from('groups').select('id,name').eq('name', '269').limit(1)
+      if (groupError) throw groupError
+      const currentGroup = groups?.[0] as Group | undefined
+      if (!currentGroup) {
+        setGroup(null)
+        setLessons([])
+        return
+      }
+      setGroup(currentGroup)
+      const from = dateKey(weekStart)
+      const untilDate = new Date(weekStart)
+      untilDate.setDate(untilDate.getDate() + 6)
+      const until = dateKey(untilDate)
+      const { data, error: lessonError } = await supabase
+        .from('lessons')
+        .select('id,lesson_date,lesson_number,start_time,end_time,subject,teacher,room')
+        .eq('group_id', currentGroup.id)
+        .gte('lesson_date', from)
+        .lt('lesson_date', until)
+        .order('lesson_date')
+        .order('lesson_number')
+      if (lessonError) throw lessonError
+      setLessons((data ?? []) as Lesson[])
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Не удалось загрузить расписание')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => { void loadSchedule() }, [weekStart])
+
+  const dayLessons = lessons.filter((lesson) => lesson.lesson_date === selectedDate)
+
+  function shiftWeek(direction: number) {
+    const next = new Date(weekStart)
+    next.setDate(next.getDate() + direction * 7)
+    setWeekStart(next)
+    setSelectedDate(dateKey(next))
+  }
+
+  return (
+    <main className="app-shell">
+      <header className="topbar">
+        <a className="brand" href="/" aria-label="Schedule 269">
+          <span className="brand-mark"><CalendarDays size={21} /></span>
+          <span>schedule<span className="brand-accent">269</span></span>
+        </a>
+        <div className="group-pill"><GraduationCap size={16} /> Группа 269</div>
+      </header>
+
+      <section className="welcome">
+        <div className="eyebrow">УЧЕБНОЕ РАСПИСАНИЕ</div>
+        <h1>Твоё расписание<span>.</span></h1>
+        <p>Все пары на одной странице. Быстро и удобно.</p>
+      </section>
+
+      {!isSupabaseConfigured && (
+        <div className="notice"><AlertCircle size={18} /><div><strong>База данных ещё не подключена</strong><span>Сейчас настраиваем соединение с Supabase. Здесь появится расписание группы.</span></div></div>
+      )}
+
+      <section className="schedule-panel">
+        <div className="panel-heading">
+          <div><div className="section-kicker">РАСПИСАНИЕ</div><h2>Учебная неделя</h2></div>
+          <div className="week-controls">
+            <button onClick={() => shiftWeek(-1)} aria-label="Предыдущая неделя"><ChevronLeft size={19} /></button>
+            <button onClick={() => shiftWeek(1)} aria-label="Следующая неделя"><ChevronRight size={19} /></button>
+          </div>
+        </div>
+
+        <div className="date-strip">
+          {weekDays.map((date) => {
+            const key = dateKey(date)
+            const active = selectedDate === key
+            const isToday = key === dateKey(today)
+            return <button key={key} className={`date-button ${active ? 'active' : ''}`} onClick={() => setSelectedDate(key)}>
+              <span className="date-weekday">{shortDays[date.getDay()]}</span>
+              <span className="date-number">{date.getDate()}</span>
+              {isToday && <span className="today-dot" />}
+            </button>
+          })}
+        </div>
+
+        <div className="day-heading">
+          <div><span>{weekdayNames[new Date(selectedDate + 'T12:00:00').getDay()]}</span><h3>{new Date(selectedDate + 'T12:00:00').getDate()} {monthNames[new Date(selectedDate + 'T12:00:00').getMonth()]}</h3></div>
+          <span className="lesson-count">{dayLessons.length} {dayLessons.length === 1 ? 'пара' : dayLessons.length >= 2 && dayLessons.length <= 4 ? 'пары' : 'пар'}</span>
+        </div>
+
+        {loading ? <div className="empty-state"><RefreshCw className="spin" size={22} /><strong>Загружаем расписание…</strong></div>
+          : error ? <div className="empty-state error-state"><AlertCircle size={24} /><strong>Не получилось загрузить данные</strong><span>{error}</span><button className="retry-button" onClick={() => void loadSchedule()}>Повторить</button></div>
+          : !isSupabaseConfigured ? <div className="empty-state"><BookOpen size={28} /><strong>Скоро здесь появятся пары</strong><span>Подключаем базу расписания.</span></div>
+          : dayLessons.length === 0 ? <div className="empty-state"><CalendarDays size={28} /><strong>На этот день пар пока нет</strong><span>Когда расписание загрузится в базу, оно появится здесь.</span></div>
+          : <div className="lesson-list">{dayLessons.map((lesson) => <article className="lesson-card" key={lesson.id}>
+              <div className="lesson-number">{String(lesson.lesson_number).padStart(2, '0')}</div>
+              <div className="lesson-main"><h4>{lesson.subject}</h4><div className="lesson-meta">
+                {lesson.teacher && <span><BookOpen size={14} />{lesson.teacher}</span>}
+                {lesson.room && <span><MapPin size={14} />{lesson.room}</span>}
+              </div></div>
+              <div className="lesson-time"><Clock3 size={14} /><span>{formatTime(lesson.start_time)}{lesson.end_time ? `–${formatTime(lesson.end_time)}` : ''}</span></div>
+            </article>)}</div>}
+      </section>
+
+      <footer className="footer"><span>Schedule 269</span><span>{group ? `Группа ${group.name}` : 'Расписание учебной группы'}</span></footer>
+    </main>
+  )
+}
