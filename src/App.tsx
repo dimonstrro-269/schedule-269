@@ -14,23 +14,33 @@ type Lesson = {
   room: string | null
 }
 
+const TIME_ZONE = 'Asia/Novosibirsk'
 const weekdayNames = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота']
 const shortDays = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб']
 const monthNames = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря']
 
-function dateKey(date: Date) {
-  const y = date.getFullYear()
-  const m = String(date.getMonth() + 1).padStart(2, '0')
-  const d = String(date.getDate()).padStart(2, '0')
-  return `${y}-${m}-${d}`
+function dateKeyInNovosibirsk(date = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(date)
+  const part = (type: string) => parts.find((item) => item.type === type)?.value ?? ''
+  return `${part('year')}-${part('month')}-${part('day')}`
 }
 
-function mondayOf(date: Date) {
-  const result = new Date(date)
-  const day = (result.getDay() + 6) % 7
-  result.setDate(result.getDate() - day)
-  result.setHours(0, 0, 0, 0)
-  return result
+function dateFromKey(key: string) {
+  const [year, month, day] = key.split('-').map(Number)
+  return new Date(Date.UTC(year, month - 1, day, 12))
+}
+
+function dateKey(date: Date) {
+  return date.toISOString().slice(0, 10)
+}
+
+function mondayKey(key: string) {
+  const date = dateFromKey(key)
+  const weekday = (date.getUTCDay() + 6) % 7
+  date.setUTCDate(date.getUTCDate() - weekday)
+  return dateKey(date)
 }
 
 function formatTime(value: string | null) {
@@ -38,17 +48,17 @@ function formatTime(value: string | null) {
 }
 
 export default function App() {
-  const today = useMemo(() => new Date(), [])
-  const [selectedDate, setSelectedDate] = useState(dateKey(today))
-  const [weekStart, setWeekStart] = useState(mondayOf(today))
+  const todayKey = useMemo(() => dateKeyInNovosibirsk(), [])
+  const [selectedDate, setSelectedDate] = useState(todayKey)
+  const [weekStart, setWeekStart] = useState(mondayKey(todayKey))
   const [group, setGroup] = useState<Group | null>(null)
   const [lessons, setLessons] = useState<Lesson[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
   const weekDays = useMemo(() => Array.from({ length: 6 }, (_, index) => {
-    const date = new Date(weekStart)
-    date.setDate(date.getDate() + index)
+    const date = dateFromKey(weekStart)
+    date.setUTCDate(date.getUTCDate() + index)
     return date
   }), [weekStart])
 
@@ -70,9 +80,9 @@ export default function App() {
         return
       }
       setGroup(currentGroup)
-      const from = dateKey(weekStart)
-      const untilDate = new Date(weekStart)
-      untilDate.setDate(untilDate.getDate() + 6)
+      const from = weekStart
+      const untilDate = dateFromKey(weekStart)
+      untilDate.setUTCDate(untilDate.getUTCDate() + 6)
       const until = dateKey(untilDate)
       const { data, error: lessonError } = await supabase
         .from('lessons')
@@ -94,18 +104,20 @@ export default function App() {
   useEffect(() => { void loadSchedule() }, [weekStart])
 
   const dayLessons = lessons.filter((lesson) => lesson.lesson_date === selectedDate)
+  const selectedDateObject = dateFromKey(selectedDate)
 
   function shiftWeek(direction: number) {
-    const next = new Date(weekStart)
-    next.setDate(next.getDate() + direction * 7)
-    setWeekStart(next)
-    setSelectedDate(dateKey(next))
+    const next = dateFromKey(weekStart)
+    next.setUTCDate(next.getUTCDate() + direction * 7)
+    const nextKey = dateKey(next)
+    setWeekStart(nextKey)
+    setSelectedDate(nextKey)
   }
 
   return (
     <main className="app-shell">
       <header className="topbar">
-        <a className="brand" href="/" aria-label="Schedule 269">
+        <a className="brand" href="/schedule-269/" aria-label="Schedule 269">
           <span className="brand-mark"><CalendarDays size={21} /></span>
           <span>schedule<span className="brand-accent">269</span></span>
         </a>
@@ -115,7 +127,7 @@ export default function App() {
       <section className="welcome">
         <div className="eyebrow">УЧЕБНОЕ РАСПИСАНИЕ</div>
         <h1>Твоё расписание<span>.</span></h1>
-        <p>Все пары на одной странице. Быстро и удобно.</p>
+        <p>Все пары на одной странице. Время — по Новосибирску.</p>
       </section>
 
       {!isSupabaseConfigured && (
@@ -128,6 +140,7 @@ export default function App() {
           <div className="week-controls">
             <button onClick={() => shiftWeek(-1)} aria-label="Предыдущая неделя"><ChevronLeft size={19} /></button>
             <button onClick={() => shiftWeek(1)} aria-label="Следующая неделя"><ChevronRight size={19} /></button>
+            <button onClick={() => void loadSchedule()} aria-label="Обновить расписание"><RefreshCw size={16} /></button>
           </div>
         </div>
 
@@ -135,17 +148,17 @@ export default function App() {
           {weekDays.map((date) => {
             const key = dateKey(date)
             const active = selectedDate === key
-            const isToday = key === dateKey(today)
+            const isToday = key === todayKey
             return <button key={key} className={`date-button ${active ? 'active' : ''}`} onClick={() => setSelectedDate(key)}>
-              <span className="date-weekday">{shortDays[date.getDay()]}</span>
-              <span className="date-number">{date.getDate()}</span>
+              <span className="date-weekday">{shortDays[date.getUTCDay()]}</span>
+              <span className="date-number">{date.getUTCDate()}</span>
               {isToday && <span className="today-dot" />}
             </button>
           })}
         </div>
 
         <div className="day-heading">
-          <div><span>{weekdayNames[new Date(selectedDate + 'T12:00:00').getDay()]}</span><h3>{new Date(selectedDate + 'T12:00:00').getDate()} {monthNames[new Date(selectedDate + 'T12:00:00').getMonth()]}</h3></div>
+          <div><span>{weekdayNames[selectedDateObject.getUTCDay()]}</span><h3>{selectedDateObject.getUTCDate()} {monthNames[selectedDateObject.getUTCMonth()]}</h3></div>
           <span className="lesson-count">{dayLessons.length} {dayLessons.length === 1 ? 'пара' : dayLessons.length >= 2 && dayLessons.length <= 4 ? 'пары' : 'пар'}</span>
         </div>
 
