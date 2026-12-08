@@ -12,6 +12,7 @@ type Lesson = {
   subject: string
   teacher: string | null
   room: string | null
+  source_pdf_url: string | null
 }
 
 const TIME_ZONE = 'Asia/Novosibirsk'
@@ -86,7 +87,7 @@ export default function App() {
       const until = dateKey(untilDate)
       const { data, error: lessonError } = await supabase
         .from('lessons')
-        .select('id,lesson_date,lesson_number,start_time,end_time,subject,teacher,room')
+        .select('id,lesson_date,lesson_number,start_time,end_time,subject,teacher,room,source_pdf_url')
         .eq('group_id', currentGroup.id)
         .gte('lesson_date', from)
         .lt('lesson_date', until)
@@ -159,7 +160,7 @@ export default function App() {
 
         <div className="day-heading">
           <div><span>{weekdayNames[selectedDateObject.getUTCDay()]}</span><h3>{selectedDateObject.getUTCDate()} {monthNames[selectedDateObject.getUTCMonth()]}</h3></div>
-          <span className="lesson-count">{dayLessons.length} {dayLessons.length === 1 ? 'пара' : dayLessons.length >= 2 && dayLessons.length <= 4 ? 'пары' : 'пар'}</span>
+          <div className="day-actions"><span className="lesson-count">{dayLessons.length} {dayLessons.length === 1 ? 'пара' : dayLessons.length >= 2 && dayLessons.length <= 4 ? 'пары' : 'пар'}</span>{dayLessons.find((lesson) => lesson.source_pdf_url)?.source_pdf_url && <a className="source-link" href={dayLessons.find((lesson) => lesson.source_pdf_url)?.source_pdf_url ?? undefined} target="_blank" rel="noreferrer">Оригинал PDF</a>}</div>
         </div>
 
         {loading ? <div className="empty-state"><RefreshCw className="spin" size={22} /><strong>Загружаем расписание…</strong></div>
