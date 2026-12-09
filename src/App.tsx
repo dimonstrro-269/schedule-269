@@ -106,7 +106,7 @@ export default function App() {
         <div className="intro-grid" />
         <div className="intro-orbit orbit-one" /><div className="intro-orbit orbit-two" />
         <div className="intro-content">
-          <div className="intro-emblem"><img src="/schedule-269/emblem.svg" alt="Эмблема МЧС" /></div>
+          <div className="intro-emblem"><img src="https://upload.wikimedia.org/wikipedia/commons/e/ee/Great_emblem_of_the_Russian_Ministry_of_Emergency_Situations.svg" alt="Большая эмблема МЧС России" /></div>
           <div className="intro-overline"><span /> СИСТЕМА РАСПИСАНИЯ · НОВОСИБИРСК <span /></div>
           <div className="intro-title">РАСПИСАНИЕ<span>269</span></div>
           <p className="intro-subtitle">ГРУППА 269  /  УЧЕБНЫЙ ГРАФИК</p>
@@ -118,14 +118,14 @@ export default function App() {
 
       <header className="topbar">
         <a className="brand" href="/schedule-269/" aria-label="Schedule 269">
-          <span className="brand-mark"><img src="/schedule-269/emblem.svg" alt="" /></span>
+          <span className="brand-mark"><img src="https://upload.wikimedia.org/wikipedia/commons/e/ee/Great_emblem_of_the_Russian_Ministry_of_Emergency_Situations.svg" alt="" /></span>
           <span>РАСПИСАНИЕ<span className="brand-accent">269</span></span>
         </a>
         <div className="topbar-right"><span className="live-indicator"><i /> ОНЛАЙН-ДОСТУП</span><div className="group-pill"><GraduationCap size={16} /> Группа 269</div></div>
       </header>
 
       <section className="welcome">
-        <div className="welcome-art"><img src="/schedule-269/emblem.svg" alt="" /></div>
+        <div className="welcome-art"><img src="https://upload.wikimedia.org/wikipedia/commons/e/ee/Great_emblem_of_the_Russian_Ministry_of_Emergency_Situations.svg" alt="" /></div>
         <div className="eyebrow"><ShieldCheck size={14} /> СЛУЖЕБНЫЙ ИНФОРМАЦИОННЫЙ ПОРТАЛ</div>
         <h1>УЧЕБНОЕ<br /><span>РАСПИСАНИЕ</span></h1>
         <p>Группа 269 <span className="hero-separator">/</span> Учебный график и аудитории</p>
@@ -134,7 +134,7 @@ export default function App() {
 
       {!isSupabaseConfigured && <div className="notice"><AlertCircle size={18} /><div><strong>База данных ещё не подключена</strong><span>Подключаем расписание группы. Скоро здесь появятся пары.</span></div></div>}
 
-      <section className="schedule-panel"><img className="schedule-watermark" src="/schedule-269/emblem.svg" alt="" aria-hidden="true" />
+      <section className="schedule-panel"><img className="schedule-watermark" src="https://upload.wikimedia.org/wikipedia/commons/e/ee/Great_emblem_of_the_Russian_Ministry_of_Emergency_Situations.svg" alt="" aria-hidden="true" />
         <div className="panel-heading">
           <div><div className="section-kicker"><CalendarCheck2 size={13} /> ГРАФИК ЗАНЯТИЙ</div><h2>Учебная неделя</h2></div>
           <div className="week-controls">
