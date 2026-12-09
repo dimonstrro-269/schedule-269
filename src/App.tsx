@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { CalendarDays, ChevronLeft, ChevronRight, Clock3, MapPin, RefreshCw, GraduationCap, BookOpen, AlertCircle, Shield, Flame, Radio, ArrowUpRight } from 'lucide-react'
+import { CalendarDays, ChevronLeft, ChevronRight, Clock3, MapPin, RefreshCw, GraduationCap, BookOpen, AlertCircle, ArrowUpRight, ShieldCheck, CalendarCheck2 } from 'lucide-react'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
 
 type Group = { id: number; name: string }
@@ -51,7 +51,7 @@ export default function App() {
   const [introVisible, setIntroVisible] = useState(true)
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setIntroVisible(false), 3400)
+    const timer = window.setTimeout(() => setIntroVisible(false), 5200)
     return () => window.clearTimeout(timer)
   }, [])
 
@@ -102,18 +102,18 @@ export default function App() {
 
   return (
     <main className="app-shell">
-      {introVisible && <section className="intro-screen" aria-label="Заставка Schedule 269">
+      {introVisible && <section className="intro-screen" aria-label="Заставка расписания группы 269">
         <div className="intro-grid" />
         <div className="intro-orbit orbit-one" /><div className="intro-orbit orbit-two" />
         <div className="intro-content">
           <div className="intro-emblem"><img src="/schedule-269/emblem.svg" alt="Эмблема МЧС" /></div>
-          <div className="intro-overline"><span /> СИСТЕМА УЧЕБНОЙ НАВИГАЦИИ <span /></div>
+          <div className="intro-overline"><span /> СИСТЕМА РАСПИСАНИЯ · НОВОСИБИРСК <span /></div>
           <div className="intro-title">РАСПИСАНИЕ<span>269</span></div>
-          <p className="intro-subtitle">ДИСЦИПЛИНА · ТОЧНОСТЬ · ГОТОВНОСТЬ</p>
+          <p className="intro-subtitle">ГРУППА 269  /  УЧЕБНЫЙ ГРАФИК</p>
           <div className="intro-loader"><span /></div>
           <button className="intro-enter" onClick={() => setIntroVisible(false)}>ОТКРЫТЬ РАСПИСАНИЕ <ArrowUpRight size={16} /></button>
         </div>
-        <div className="intro-footer"><span>EDITION 2026</span><span>НОВОСИБИРСК · ГРУППА 269</span></div>
+        <div className="intro-footer"><span>УЧЕБНЫЙ ЦЕНТР</span><span>НОВОСИБИРСК  ·  2026</span></div>
       </section>}
 
       <header className="topbar">
@@ -121,22 +121,22 @@ export default function App() {
           <span className="brand-mark"><img src="/schedule-269/emblem.svg" alt="" /></span>
           <span>РАСПИСАНИЕ<span className="brand-accent">269</span></span>
         </a>
-        <div className="topbar-right"><span className="live-indicator"><i /> ОБНОВЛЕНИЕ</span><div className="group-pill"><GraduationCap size={16} /> Группа 269</div></div>
+        <div className="topbar-right"><span className="live-indicator"><i /> ОНЛАЙН-ДОСТУП</span><div className="group-pill"><GraduationCap size={16} /> Группа 269</div></div>
       </header>
 
       <section className="welcome">
         <div className="welcome-art"><img src="/schedule-269/emblem.svg" alt="" /></div>
-        <div className="eyebrow">МЧС РОССИИ · УЧЕБНАЯ НАВИГАЦИЯ</div>
-        <h1>Расписание —<br /><span>группы 269.</span></h1>
-        <p>Актуальные занятия, время и аудитории в одном месте.</p>
-        <div className="welcome-tags"><span><span className="tag-dot" /> ОБНОВЛЕНИЕ ДАННЫХ</span><span>НОВОСИБИРСК · UTC+7</span></div>
+        <div className="eyebrow"><ShieldCheck size={14} /> СЛУЖЕБНЫЙ ИНФОРМАЦИОННЫЙ ПОРТАЛ</div>
+        <h1>УЧЕБНОЕ<br /><span>РАСПИСАНИЕ</span></h1>
+        <p>Группа 269 <span className="hero-separator">/</span> Учебный график и аудитории</p>
+        <div className="welcome-tags"><span><span className="tag-dot" /> ДОСТУП К РАСПИСАНИЮ</span><span>НОВОСИБИРСК · UTC+7</span></div>
       </section>
 
       {!isSupabaseConfigured && <div className="notice"><AlertCircle size={18} /><div><strong>База данных ещё не подключена</strong><span>Подключаем расписание группы. Скоро здесь появятся пары.</span></div></div>}
 
       <section className="schedule-panel"><img className="schedule-watermark" src="/schedule-269/emblem.svg" alt="" aria-hidden="true" />
         <div className="panel-heading">
-          <div><div className="section-kicker">РАСПИСАНИЕ ЗАНЯТИЙ</div><h2>Учебная неделя</h2></div>
+          <div><div className="section-kicker"><CalendarCheck2 size={13} /> ГРАФИК ЗАНЯТИЙ</div><h2>Учебная неделя</h2></div>
           <div className="week-controls">
             <button onClick={() => shiftWeek(-1)} aria-label="Предыдущая неделя"><ChevronLeft size={19} /></button>
             <button onClick={() => shiftWeek(1)} aria-label="Следующая неделя"><ChevronRight size={19} /></button>
@@ -169,7 +169,7 @@ export default function App() {
               <div className="lesson-time"><Clock3 size={14} /><span>{formatTime(lesson.start_time)}{lesson.end_time ? `–${formatTime(lesson.end_time)}` : ''}</span></div>
             </article>)}</div>}
       </section>
-      <footer className="footer"><span>© SCHEDULE 269 · 2026</span><span>{group ? `ГРУППА ${group.name}` : 'УЧЕБНАЯ НАВИГАЦИЯ'}</span></footer>
+      <footer className="footer"><span>© РАСПИСАНИЕ 269 · 2026</span><span>{group ? `ГРУППА ${group.name}` : 'ИНФОРМАЦИОННАЯ СИСТЕМА'}</span></footer>
     </main>
   )
 }
