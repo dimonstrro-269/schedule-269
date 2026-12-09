@@ -179,3 +179,40 @@ body{background:linear-gradient(135deg,#06172b 0%,#0b2a4a 48%,#061a31 100%);back
 @media(max-width:650px){.app-shell{width:calc(100% - 24px);padding-top:14px}.topbar{height:auto;min-height:60px}.brand{font-size:17px}.brand-mark{width:38px;height:38px}.topbar-right{gap:7px}.live-indicator{font-size:8px}.group-pill{font-size:10px;padding:8px 9px}.welcome{padding:48px 0 32px;min-height:275px}.welcome h1{font-size:54px}.welcome-art{right:-95px;top:25px;width:250px;opacity:.14}.schedule-panel{padding:18px 13px;border-radius:11px}.schedule-panel:before{left:13px;right:13px}.schedule-watermark{width:76%;opacity:.1}.date-strip{gap:5px;margin:19px 0 23px}.date-button{min-height:76px;padding:10px 2px;border-radius:7px}.date-number{font-size:21px}.lesson-card{min-height:78px;padding:12px 11px;gap:10px}.lesson-number{width:39px;height:39px;font-size:17px}.lesson-main h4{font-size:13px}.lesson-meta span{font-size:10px}.lesson-time{font-size:10px;gap:4px}.day-heading h3{font-size:19px}.day-actions{gap:6px}.source-link{font-size:9px}.intro-emblem{width:130px;height:145px}.intro-title{font-size:48px}.intro-footer{left:14px;right:14px;font-size:7px}}
 @media(max-width:380px){.live-indicator{display:none}.welcome h1{font-size:48px}.lesson-time{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.intro-orbit{animation:none}}
+
+/* FINAL VISUAL PASS — restrained EMERCOM palette and photographic intro */
+.intro-screen{
+  background:
+    linear-gradient(90deg,rgba(3,15,29,.88) 0%,rgba(4,20,38,.64) 48%,rgba(4,18,34,.82) 100%),
+    linear-gradient(0deg,rgba(3,14,27,.78),rgba(3,14,27,.26)),
+    url('https://74.mchs.gov.ru/uploads/resize_cache/news/2022-01-17/tri-pogibshih-odin-postradavshiy-rezultat-ocherednogo-pozhara_1642394098550689743__2000x2000.jpg') center 48%/cover no-repeat,
+    #06182c;
+}
+.intro-grid{opacity:.045}
+.intro-screen:before,.intro-screen:after{display:none}
+.intro-orbit{border-color:rgba(255,190,120,.12);border-style:solid}
+.orbit-two{border-color:rgba(190,213,232,.09)}
+.intro-emblem{width:clamp(180px,23vw,245px);height:clamp(195px,26vw,270px);filter:drop-shadow(0 8px 18px rgba(0,0,0,.55))}
+.intro-overline{color:#d6e0e9}
+.intro-overline span{background:#d58a3e}
+.intro-title span{color:#e69a4b}
+.intro-loader span{background:#d58a3e;box-shadow:none}
+.intro-enter{border-color:rgba(221,157,91,.72);background:rgba(8,29,49,.72);border-radius:4px}
+.intro-enter:hover{background:#c27a32;color:#071b30;box-shadow:none}
+.welcome-art{opacity:.30}
+.welcome-art img{filter:drop-shadow(0 5px 18px rgba(0,0,0,.55))}
+.schedule-watermark{opacity:.24;filter:drop-shadow(0 5px 18px rgba(0,0,0,.42))}
+.lesson-card{background:linear-gradient(105deg,#d88a3d 0%,#c9782e 100%);border-color:rgba(255,210,160,.34);box-shadow:0 5px 15px rgba(0,0,0,.16)}
+.lesson-card:before{background:#102e4a}
+.lesson-number{background:#102e4a;color:#e5a45f}
+.lesson-main h4,.lesson-time{color:#102a43}
+.lesson-meta span{color:#30485d}
+.lesson-meta svg,.lesson-time svg{color:#183b59}
+.date-button.active{background:linear-gradient(155deg,#d99a5a,#bd7130);border-color:#e8b37e;color:#102a43;box-shadow:none}
+.brand-mark{background:#c9823d;box-shadow:none}
+.brand-mark img{filter:none}
+.brand-accent,.welcome h1 span{color:#e1a05b;text-shadow:none}
+.live-indicator{color:#d8a16c}
+.live-indicator i,.tag-dot{background:#d58a3e;box-shadow:none}
+.eyebrow,.section-kicker{color:#dca36c}
+@media(max-width:650px){.intro-emblem{width:150px;height:165px}}
