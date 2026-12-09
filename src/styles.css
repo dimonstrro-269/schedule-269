@@ -84,3 +84,21 @@ button{font:inherit}
 @media(max-width:650px){.app-shell{width:calc(100% - 24px);padding-top:14px}.topbar{height:auto;min-height:58px}.brand{font-size:17px}.brand-mark{width:37px;height:37px}.topbar-right{gap:7px}.live-indicator{font-size:7px;letter-spacing:.8px}.group-pill{font-size:10px;padding:8px}.welcome{min-height:260px;padding:46px 0 30px}.welcome h1{font-size:53px}.welcome-art{right:-90px;top:22px;width:230px;opacity:.13}.schedule-panel{padding:18px 13px;border-radius:10px}.schedule-panel:before{left:13px;right:13px}.schedule-watermark{width:75%;opacity:.13}.date-strip{gap:5px;margin:19px 0 22px}.date-button{min-height:72px;border-radius:6px}.date-number{font-size:21px}.lesson-card{min-height:74px;padding:11px 10px;gap:10px}.lesson-number{width:37px;height:37px;font-size:17px}.lesson-main h4{font-size:12px}.lesson-meta{gap:7px}.lesson-meta span{font-size:10px}.lesson-time{font-size:9px;gap:4px}.day-heading h3{font-size:19px}.day-actions{gap:6px}.source-link{font-size:9px}.intro-emblem{width:140px;height:155px}.intro-title{font-size:48px}.intro-footer{left:14px;right:14px;font-size:7px}}
 @media(max-width:380px){.live-indicator{display:none}.welcome h1{font-size:47px}.lesson-time{font-size:8px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+
+/* FIX: show the full-colour official EMERCOM emblem clearly */
+.schedule-watermark{
+  opacity:.42 !important;
+  filter:brightness(1.45) saturate(1.22) drop-shadow(0 8px 18px rgba(0,0,0,.22)) !important;
+  width:min(54%,390px);
+}
+.welcome-art{opacity:.42 !important}
+.welcome-art img{filter:brightness(1.12) saturate(1.15) drop-shadow(0 7px 18px rgba(0,0,0,.25)) !important}
+.intro-emblem{filter:drop-shadow(0 8px 18px rgba(0,0,0,.35)) !important}
+.intro-emblem img{filter:none !important;opacity:1 !important}
+.brand-mark{width:48px;height:48px;background:transparent;border:0;box-shadow:none}
+.brand-mark img{width:100%;height:100%;object-fit:contain;filter:none !important}
+@media(max-width:650px){
+ .schedule-watermark{width:82%;opacity:.34 !important;filter:brightness(1.5) saturate(1.25) !important}
+ .welcome-art{opacity:.26 !important}
+ .brand-mark{width:42px;height:42px}
+}
