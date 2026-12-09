@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { CalendarDays, ChevronLeft, ChevronRight, Clock3, MapPin, RefreshCw, GraduationCap, BookOpen, AlertCircle } from 'lucide-react'
+import { CalendarDays, ChevronLeft, ChevronRight, Clock3, MapPin, RefreshCw, GraduationCap, BookOpen, AlertCircle, Shield, Flame, Radio, ArrowUpRight } from 'lucide-react'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
 
 type Group = { id: number; name: string }
@@ -27,26 +27,18 @@ function dateKeyInNovosibirsk(date = new Date()) {
   const part = (type: string) => parts.find((item) => item.type === type)?.value ?? ''
   return `${part('year')}-${part('month')}-${part('day')}`
 }
-
 function dateFromKey(key: string) {
   const [year, month, day] = key.split('-').map(Number)
   return new Date(Date.UTC(year, month - 1, day, 12))
 }
-
-function dateKey(date: Date) {
-  return date.toISOString().slice(0, 10)
-}
-
+function dateKey(date: Date) { return date.toISOString().slice(0, 10) }
 function mondayKey(key: string) {
   const date = dateFromKey(key)
   const weekday = (date.getUTCDay() + 6) % 7
   date.setUTCDate(date.getUTCDate() - weekday)
   return dateKey(date)
 }
-
-function formatTime(value: string | null) {
-  return value ? value.slice(0, 5) : '—'
-}
+function formatTime(value: string | null) { return value ? value.slice(0, 5) : '—' }
 
 export default function App() {
   const todayKey = useMemo(() => dateKeyInNovosibirsk(), [])
@@ -56,6 +48,12 @@ export default function App() {
   const [lessons, setLessons] = useState<Lesson[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [introVisible, setIntroVisible] = useState(true)
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setIntroVisible(false), 3400)
+    return () => window.clearTimeout(timer)
+  }, [])
 
   const weekDays = useMemo(() => Array.from({ length: 6 }, (_, index) => {
     const date = dateFromKey(weekStart)
@@ -64,10 +62,7 @@ export default function App() {
   }), [weekStart])
 
   async function loadSchedule() {
-    if (!supabase) {
-      setLoading(false)
-      return
-    }
+    if (!supabase) { setLoading(false); return }
     setLoading(true)
     setError('')
     try {
@@ -75,35 +70,25 @@ export default function App() {
         .from('groups').select('id,name').eq('name', '269').limit(1)
       if (groupError) throw groupError
       const currentGroup = groups?.[0] as Group | undefined
-      if (!currentGroup) {
-        setGroup(null)
-        setLessons([])
-        return
-      }
+      if (!currentGroup) { setGroup(null); setLessons([]); return }
       setGroup(currentGroup)
-      const from = weekStart
       const untilDate = dateFromKey(weekStart)
       untilDate.setUTCDate(untilDate.getUTCDate() + 6)
-      const until = dateKey(untilDate)
       const { data, error: lessonError } = await supabase
         .from('lessons')
         .select('id,lesson_date,lesson_number,start_time,end_time,subject,teacher,room,source_pdf_url')
         .eq('group_id', currentGroup.id)
-        .gte('lesson_date', from)
-        .lt('lesson_date', until)
-        .order('lesson_date')
-        .order('lesson_number')
+        .gte('lesson_date', weekStart)
+        .lt('lesson_date', dateKey(untilDate))
+        .order('lesson_date').order('lesson_number')
       if (lessonError) throw lessonError
       setLessons((data ?? []) as Lesson[])
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Не удалось загрузить расписание')
-    } finally {
-      setLoading(false)
-    }
+    } finally { setLoading(false) }
   }
 
   useEffect(() => { void loadSchedule() }, [weekStart])
-
   const dayLessons = lessons.filter((lesson) => lesson.lesson_date === selectedDate)
   const selectedDateObject = dateFromKey(selectedDate)
 
@@ -117,52 +102,60 @@ export default function App() {
 
   return (
     <main className="app-shell">
+      {introVisible && <section className="intro-screen" aria-label="Заставка Schedule 269">
+        <div className="intro-grid" />
+        <div className="intro-orbit orbit-one" /><div className="intro-orbit orbit-two" />
+        <div className="intro-content">
+          <div className="intro-emblem"><Shield size={54} strokeWidth={1.35} /><Flame className="intro-flame" size={24} /></div>
+          <div className="intro-overline"><span /> СИСТЕМА УЧЕБНОЙ НАВИГАЦИИ <span /></div>
+          <div className="intro-title">SCHEDULE<span>269</span></div>
+          <p className="intro-subtitle">ДИСЦИПЛИНА · ТОЧНОСТЬ · ГОТОВНОСТЬ</p>
+          <div className="intro-loader"><span /></div>
+          <button className="intro-enter" onClick={() => setIntroVisible(false)}>ОТКРЫТЬ РАСПИСАНИЕ <ArrowUpRight size={16} /></button>
+        </div>
+        <div className="intro-footer"><span>EDITION 2026</span><span>НОВОСИБИРСК · ГРУППА 269</span></div>
+      </section>}
+
       <header className="topbar">
         <a className="brand" href="/schedule-269/" aria-label="Schedule 269">
-          <span className="brand-mark"><CalendarDays size={21} /></span>
-          <span>schedule<span className="brand-accent">269</span></span>
+          <span className="brand-mark"><Shield size={20} /></span>
+          <span>SCHEDULE<span className="brand-accent">269</span></span>
         </a>
-        <div className="group-pill"><GraduationCap size={16} /> Группа 269</div>
+        <div className="topbar-right"><span className="live-indicator"><i /> LIVE</span><div className="group-pill"><GraduationCap size={16} /> Группа 269</div></div>
       </header>
 
       <section className="welcome">
-        <div className="eyebrow">УЧЕБНОЕ РАСПИСАНИЕ</div>
-        <h1>Твоё расписание<span>.</span></h1>
-        <p>Все пары на одной странице. Время — по Новосибирску.</p>
+        <div className="welcome-art"><div className="art-ring ring-a" /><div className="art-ring ring-b" /><div className="art-cross">+</div><div className="art-label">READY / 269</div></div>
+        <div className="eyebrow"><Radio size={13} /> ЦЕНТР УЧЕБНОЙ НАВИГАЦИИ</div>
+        <h1>Точность —<br /><span>в каждом дне.</span></h1>
+        <p>Расписание группы 269. Всё под контролем — пары, время и аудитории.</p>
+        <div className="welcome-tags"><span><span className="tag-dot" /> ОБНОВЛЕНИЕ ДАННЫХ</span><span>НОВОСИБИРСК · UTC+7</span></div>
       </section>
 
-      {!isSupabaseConfigured && (
-        <div className="notice"><AlertCircle size={18} /><div><strong>База данных ещё не подключена</strong><span>Сейчас настраиваем соединение с Supabase. Здесь появится расписание группы.</span></div></div>
-      )}
+      {!isSupabaseConfigured && <div className="notice"><AlertCircle size={18} /><div><strong>База данных ещё не подключена</strong><span>Подключаем расписание группы. Скоро здесь появятся пары.</span></div></div>}
 
       <section className="schedule-panel">
         <div className="panel-heading">
-          <div><div className="section-kicker">РАСПИСАНИЕ</div><h2>Учебная неделя</h2></div>
+          <div><div className="section-kicker">ОПЕРАТИВНАЯ СВОДКА</div><h2>Учебная неделя</h2></div>
           <div className="week-controls">
             <button onClick={() => shiftWeek(-1)} aria-label="Предыдущая неделя"><ChevronLeft size={19} /></button>
             <button onClick={() => shiftWeek(1)} aria-label="Следующая неделя"><ChevronRight size={19} /></button>
             <button onClick={() => void loadSchedule()} aria-label="Обновить расписание"><RefreshCw size={16} /></button>
           </div>
         </div>
-
         <div className="date-strip">
           {weekDays.map((date) => {
-            const key = dateKey(date)
-            const active = selectedDate === key
-            const isToday = key === todayKey
+            const key = dateKey(date), active = selectedDate === key, isToday = key === todayKey
             return <button key={key} className={`date-button ${active ? 'active' : ''}`} onClick={() => setSelectedDate(key)}>
-              <span className="date-weekday">{shortDays[date.getUTCDay()]}</span>
-              <span className="date-number">{date.getUTCDate()}</span>
+              <span className="date-weekday">{shortDays[date.getUTCDay()]}</span><span className="date-number">{date.getUTCDate()}</span>
               {isToday && <span className="today-dot" />}
             </button>
           })}
         </div>
-
         <div className="day-heading">
           <div><span>{weekdayNames[selectedDateObject.getUTCDay()]}</span><h3>{selectedDateObject.getUTCDate()} {monthNames[selectedDateObject.getUTCMonth()]}</h3></div>
-          <div className="day-actions"><span className="lesson-count">{dayLessons.length} {dayLessons.length === 1 ? 'пара' : dayLessons.length >= 2 && dayLessons.length <= 4 ? 'пары' : 'пар'}</span>{dayLessons.find((lesson) => lesson.source_pdf_url)?.source_pdf_url && <a className="source-link" href={dayLessons.find((lesson) => lesson.source_pdf_url)?.source_pdf_url ?? undefined} target="_blank" rel="noreferrer">Оригинал PDF</a>}</div>
+          <div className="day-actions"><span className="lesson-count">{dayLessons.length} {dayLessons.length === 1 ? 'пара' : dayLessons.length >= 2 && dayLessons.length <= 4 ? 'пары' : 'пар'}</span>{dayLessons.find((lesson) => lesson.source_pdf_url)?.source_pdf_url && <a className="source-link" href={dayLessons.find((lesson) => lesson.source_pdf_url)?.source_pdf_url ?? undefined} target="_blank" rel="noreferrer">Исходный PDF ↗</a>}</div>
         </div>
-
         {loading ? <div className="empty-state"><RefreshCw className="spin" size={22} /><strong>Загружаем расписание…</strong></div>
           : error ? <div className="empty-state error-state"><AlertCircle size={24} /><strong>Не получилось загрузить данные</strong><span>{error}</span><button className="retry-button" onClick={() => void loadSchedule()}>Повторить</button></div>
           : !isSupabaseConfigured ? <div className="empty-state"><BookOpen size={28} /><strong>Скоро здесь появятся пары</strong><span>Подключаем базу расписания.</span></div>
@@ -171,13 +164,12 @@ export default function App() {
               <div className="lesson-number">{String(lesson.lesson_number).padStart(2, '0')}</div>
               <div className="lesson-main"><h4>{lesson.subject}</h4><div className="lesson-meta">
                 {lesson.teacher && <span><BookOpen size={14} />{lesson.teacher}</span>}
-                {lesson.room && <span><MapPin size={14} />{lesson.room}</span>}
+                {lesson.room && <span><MapPin size={14} />{lesson.room === 'дистант' ? 'Дистант' : lesson.room}</span>}
               </div></div>
               <div className="lesson-time"><Clock3 size={14} /><span>{formatTime(lesson.start_time)}{lesson.end_time ? `–${formatTime(lesson.end_time)}` : ''}</span></div>
             </article>)}</div>}
       </section>
-
-      <footer className="footer"><span>Schedule 269</span><span>{group ? `Группа ${group.name}` : 'Расписание учебной группы'}</span></footer>
+      <footer className="footer"><span>© SCHEDULE 269 · 2026</span><span>{group ? `ГРУППА ${group.name}` : 'УЧЕБНАЯ НАВИГАЦИЯ'}</span></footer>
     </main>
   )
 }
