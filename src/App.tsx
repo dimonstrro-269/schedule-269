@@ -106,9 +106,9 @@ export default function App() {
         <div className="intro-grid" />
         <div className="intro-orbit orbit-one" /><div className="intro-orbit orbit-two" />
         <div className="intro-content">
-          <div className="intro-emblem"><Shield size={54} strokeWidth={1.35} /><Flame className="intro-flame" size={24} /></div>
+          <div className="intro-emblem"><img src="/schedule-269/emblem.svg" alt="Эмблема МЧС" /></div>
           <div className="intro-overline"><span /> СИСТЕМА УЧЕБНОЙ НАВИГАЦИИ <span /></div>
-          <div className="intro-title">SCHEDULE<span>269</span></div>
+          <div className="intro-title">РАСПИСАНИЕ<span>269</span></div>
           <p className="intro-subtitle">ДИСЦИПЛИНА · ТОЧНОСТЬ · ГОТОВНОСТЬ</p>
           <div className="intro-loader"><span /></div>
           <button className="intro-enter" onClick={() => setIntroVisible(false)}>ОТКРЫТЬ РАСПИСАНИЕ <ArrowUpRight size={16} /></button>
@@ -118,25 +118,25 @@ export default function App() {
 
       <header className="topbar">
         <a className="brand" href="/schedule-269/" aria-label="Schedule 269">
-          <span className="brand-mark"><Shield size={20} /></span>
-          <span>SCHEDULE<span className="brand-accent">269</span></span>
+          <span className="brand-mark"><img src="/schedule-269/emblem.svg" alt="" /></span>
+          <span>РАСПИСАНИЕ<span className="brand-accent">269</span></span>
         </a>
-        <div className="topbar-right"><span className="live-indicator"><i /> LIVE</span><div className="group-pill"><GraduationCap size={16} /> Группа 269</div></div>
+        <div className="topbar-right"><span className="live-indicator"><i /> ОБНОВЛЕНИЕ</span><div className="group-pill"><GraduationCap size={16} /> Группа 269</div></div>
       </header>
 
       <section className="welcome">
-        <div className="welcome-art"><div className="art-ring ring-a" /><div className="art-ring ring-b" /><div className="art-cross">+</div><div className="art-label">READY / 269</div></div>
-        <div className="eyebrow"><Radio size={13} /> ЦЕНТР УЧЕБНОЙ НАВИГАЦИИ</div>
-        <h1>Точность —<br /><span>в каждом дне.</span></h1>
-        <p>Расписание группы 269. Всё под контролем — пары, время и аудитории.</p>
+        <div className="welcome-art"><img src="/schedule-269/emblem.svg" alt="" /></div>
+        <div className="eyebrow">МЧС РОССИИ · УЧЕБНАЯ НАВИГАЦИЯ</div>
+        <h1>Расписание —<br /><span>группы 269.</span></h1>
+        <p>Актуальные занятия, время и аудитории в одном месте.</p>
         <div className="welcome-tags"><span><span className="tag-dot" /> ОБНОВЛЕНИЕ ДАННЫХ</span><span>НОВОСИБИРСК · UTC+7</span></div>
       </section>
 
       {!isSupabaseConfigured && <div className="notice"><AlertCircle size={18} /><div><strong>База данных ещё не подключена</strong><span>Подключаем расписание группы. Скоро здесь появятся пары.</span></div></div>}
 
-      <section className="schedule-panel">
+      <section className="schedule-panel"><img className="schedule-watermark" src="/schedule-269/emblem.svg" alt="" aria-hidden="true" />
         <div className="panel-heading">
-          <div><div className="section-kicker">ОПЕРАТИВНАЯ СВОДКА</div><h2>Учебная неделя</h2></div>
+          <div><div className="section-kicker">РАСПИСАНИЕ ЗАНЯТИЙ</div><h2>Учебная неделя</h2></div>
           <div className="week-controls">
             <button onClick={() => shiftWeek(-1)} aria-label="Предыдущая неделя"><ChevronLeft size={19} /></button>
             <button onClick={() => shiftWeek(1)} aria-label="Следующая неделя"><ChevronRight size={19} /></button>
