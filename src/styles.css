@@ -29,3 +29,64 @@
 @keyframes intro-fade{from{opacity:0}to{opacity:1}}@keyframes rise-in{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}@keyframes emblem-in{from{opacity:0;transform:scale(.65) rotate(-12deg)}to{opacity:1;transform:scale(1) rotate(0)}}@keyframes loadline{from{width:0}to{width:100%}}@keyframes orbit{to{transform:rotate(360deg)}}
 @media(max-width:560px){.app-shell{width:calc(100% - 24px);padding-top:15px}.welcome{padding:43px 0 30px;min-height:280px}.welcome h1{font-size:52px}.welcome-art{right:-105px;top:30px;opacity:.45}.welcome p{max-width:310px}.schedule-panel{padding:17px 13px;border-radius:17px}.date-strip{gap:5px;margin:20px 0 24px}.date-button{padding:11px 2px;border-radius:10px}.date-number{font-size:19px}.lesson-card{gap:10px;padding:12px 10px}.lesson-time{font-size:10px;gap:4px}.lesson-meta{gap:7px}.lesson-meta span{font-size:10px}.lesson-main h4{font-size:13px}.day-actions{gap:6px}.source-link{font-size:9px}.intro-footer{left:15px;right:15px;font-size:8px}.intro-overline{font-size:8px;letter-spacing:1.4px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+
+
+/* МЧС: строгая сине-оранжевая тема */
+:root{color:#f4f7fb;background:#071a30}
+html,body{background:#071a30}
+body{background:radial-gradient(ellipse at 50% 0%,#12365b 0,transparent 48%),linear-gradient(145deg,#06172b,#0a2746 58%,#06182c)}
+.app-shell:before{background:radial-gradient(circle at 50% 48%,rgba(255,132,20,.08),transparent 36%),linear-gradient(125deg,transparent 0 48%,rgba(255,132,20,.035) 48.2% 48.7%,transparent 49%)}
+.topbar{border-color:rgba(255,255,255,.16)}
+.brand{font-size:20px;letter-spacing:.5px}
+.brand-mark{background:#f28a19;border-radius:9px;box-shadow:0 5px 20px #f28a1940}
+.brand-mark img{width:25px;height:29px;object-fit:contain;filter:brightness(0) saturate(100%) invert(9%) sepia(37%) saturate(1300%) hue-rotate(174deg) brightness(88%)}
+.brand-accent{color:#ff982c}
+.live-indicator{color:#ffad52}
+.live-indicator i,.tag-dot{background:#ff8b1a;box-shadow:0 0 10px #ff8b1a}
+.group-pill{background:#102f50;border-color:#315779;color:#e5edf6}
+.welcome h1 span{color:#ff941f;text-shadow:0 0 26px #f28a1935}
+.eyebrow,.section-kicker{color:#ff9a2f}
+.welcome-art{right:5%;top:8px;width:270px;height:280px;opacity:.17;background:none}
+.welcome-art img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 20px #ff8b1a)}
+.welcome-tags>span:first-child{color:#f0a44e}
+.schedule-panel{isolation:isolate;overflow:hidden;border-color:rgba(125,174,216,.28);background:linear-gradient(145deg,rgba(12,42,72,.97),rgba(5,25,47,.98));box-shadow:0 25px 90px rgba(0,0,0,.4),inset 0 1px rgba(255,255,255,.07)}
+.schedule-panel:before{z-index:1;background:linear-gradient(90deg,#ff8b1a,rgba(255,139,26,0))}
+.schedule-watermark{position:absolute;z-index:0;left:50%;top:52%;width:min(54%,360px);height:auto;transform:translate(-50%,-50%);opacity:.13;pointer-events:none;filter:drop-shadow(0 0 16px #ff8618)}
+.panel-heading,.date-strip,.day-heading,.lesson-list,.empty-state{position:relative;z-index:1}
+.week-controls button{background:#12385d;border-color:#315779;color:#eef5fc}
+.week-controls button:hover{background:#f28a19;border-color:#ffb25e;color:#10243b}
+.date-button{background:rgba(16,47,78,.92);border-color:rgba(151,190,224,.18);color:#c0d0df}
+.date-button:hover{border-color:#f28a19}
+.date-button.active{background:linear-gradient(145deg,#ffad4d,#ed7b0a);border-color:#ffc276;color:#142a40;box-shadow:0 8px 24px rgba(242,138,25,.25)}
+.day-heading{border-color:rgba(151,190,224,.22)}
+.lesson-count{background:rgba(255,139,26,.17);border-color:rgba(255,164,69,.3);color:#ffb15a!important}
+.source-link{color:#ffb15a}
+.lesson-card{border:1px solid rgba(255,194,126,.45);background:linear-gradient(105deg,#ffa33a,#f18412);box-shadow:0 7px 20px rgba(0,0,0,.16)}
+.lesson-card:before{width:5px;background:#153858}
+.lesson-card:hover{border-color:#ffd39e;box-shadow:0 10px 28px #0005}
+.lesson-number{background:#12385d;color:#ffb35f;box-shadow:inset 0 1px #ffffff20}
+.lesson-main h4{color:#102b46}
+.lesson-meta span{color:#27435d}
+.lesson-meta svg{color:#183e60}
+.lesson-time{color:#102b46}
+.lesson-time svg{color:#173f63}
+.empty-state{color:#b3c4d5}
+.empty-state svg{color:#ff9a2f}
+.empty-state strong{color:#f0f5fa}
+.retry-button{background:#f28a19;color:#10243b}
+.intro-screen{background:radial-gradient(ellipse at 50% 45%,rgba(255,133,20,.16),transparent 34%),radial-gradient(ellipse at 50% 100%,rgba(24,82,130,.24),transparent 50%),#06182c}
+.intro-screen:before,.intro-screen:after{background:linear-gradient(90deg,transparent,#f28a19,transparent);box-shadow:0 0 20px #f28a19}
+.intro-orbit{border-color:rgba(255,143,31,.2)}
+.orbit-two{border-color:rgba(100,165,210,.16)}
+.intro-emblem{width:150px;height:165px;filter:drop-shadow(0 0 22px #ff8b1a45)}
+.intro-emblem img{width:100%;height:100%;object-fit:contain}
+.intro-overline{color:#d1dce8}
+.intro-overline span{background:#ff8b1a}
+.intro-title{font-size:clamp(38px,8vw,76px);letter-spacing:1px}
+.intro-title span{color:#ff941f}
+.intro-subtitle{color:#b2c2d2}
+.intro-loader span{background:#ff8b1a;box-shadow:0 0 12px #ff8b1a}
+.intro-enter{border-color:#ff9a2f;background:rgba(242,138,25,.12);color:#fff}
+.intro-enter:hover{background:#f28a19;color:#10243b;box-shadow:0 0 25px #f28a1955}
+.footer{color:#8da5bd}
+@media(max-width:560px){.schedule-watermark{width:75%;opacity:.1}.intro-emblem{width:112px;height:125px}.brand{font-size:17px}}
