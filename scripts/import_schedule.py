@@ -217,10 +217,15 @@ def upsert_lessons(lesson_date: date, pdf_url: str, lessons: list[dict]) -> int:
     service_key = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
     headers = {
         "apikey": service_key,
-        "Authorization": f"Bearer {service_key}",
         "Content-Type": "application/json",
         "Prefer": "resolution=merge-duplicates,return=representation",
     }
+    # New Supabase secret keys (sb_secret_...) are opaque API keys, not JWTs.
+    # They must be sent only via apikey; putting one in Authorization causes
+    # authentication failures. Legacy service_role keys are JWTs and still
+    # require the Bearer header.
+    if not service_key.startswith("sb_secret_"):
+        headers["Authorization"] = f"Bearer {service_key}"
     group_response = SESSION.get(
         f"{base_url}/rest/v1/groups",
         params={"name": "eq.269", "select": "id", "limit": "1"},
