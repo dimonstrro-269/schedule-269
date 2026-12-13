@@ -96,13 +96,28 @@ def line_records(page: fitz.Page) -> list[dict]:
     return sorted(records, key=lambda row: (round(row["y0"], 1), row["x0"]))
 
 
+def normalize_room(value: str) -> str:
+    value = value.strip()
+    match = ROOM_RE.search(value)
+    if not match:
+        return value.upper()
+    prefix = value[match.start():match.start(1)].lower()
+    number = match.group(1).replace(" ", "").upper()
+    if prefix.startswith(("а.", "ауд")):
+        return "А" + number
+    if prefix.startswith("каб"):
+        return "Каб." + number
+    return number
+
+
 def room_from_header(value: str | None) -> str | None:
     if not value:
         return None
     match = ROOM_RE.search(value)
     if not match:
         return None
-    return match.group(1).replace(" ", "").upper()
+    # Keep any explicitly printed building/block information, too.
+    return ROOM_RE.sub(lambda item: normalize_room(item.group(0)), value).strip(" ,;")
 
 
 def parse_teacher_and_subject(value: str) -> tuple[str, str | None]:
@@ -175,7 +190,7 @@ def parse_pdf(pdf_bytes: bytes) -> list[dict]:
                     continue
 
                 override_match = ROOM_RE.search(raw_value)
-                room = override_match.group(1).replace(" ", "").upper() if override_match else default_room
+                room = normalize_room(override_match.group(0)) if override_match else default_room
                 if override_match:
                     raw_value = ROOM_RE.sub("", raw_value).strip(" \t,;.-")
                 subject, teacher = parse_teacher_and_subject(raw_value)
@@ -263,10 +278,12 @@ def main() -> int:
             response.raise_for_status()
             if not response.content.startswith(b"%PDF"):
                 log(f"SKIP {lesson_date}: response is not a PDF ({pdf_url})")
+                had_errors = True
                 continue
             lessons = parse_pdf(response.content)
             if not lessons:
                 log(f"SKIP {lesson_date}: group 269 or its lesson rows were not confidently detected ({pdf_url})")
+                had_errors = True
                 continue
             count = upsert_lessons(lesson_date, pdf_url, lessons)
             imported_total += count
