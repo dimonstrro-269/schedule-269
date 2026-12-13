@@ -10,7 +10,7 @@ import os
 import re
 import sys
 from datetime import date, datetime
-from pathlib import urljoin
+from urllib.parse import urljoin
 from zoneinfo import ZoneInfo
 
 import fitz
@@ -256,6 +256,7 @@ def main() -> int:
         return 0
 
     imported_total = 0
+    had_errors = False
     for lesson_date, pdf_url in links:
         try:
             response = SESSION.get(pdf_url, timeout=60)
@@ -273,10 +274,10 @@ def main() -> int:
         except Exception as exc:
             log(f"ERROR {lesson_date} {pdf_url}: {type(exc).__name__}: {exc}")
             # Keep processing other dates, but let the final run show partial failure.
-            imported_total = imported_total
+            had_errors = True
 
     log(f"Finished. Upserted rows reported by API: {imported_total}")
-    return 0
+    return 1 if had_errors else 0
 
 
 if __name__ == "__main__":
